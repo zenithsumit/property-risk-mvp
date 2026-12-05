@@ -1,2 +1,2 @@
 # property-risk-mvp
-MVP starter repository for property risk features, training/scoring, Foundry agent, tests, and CI/CD.
+MVP stesting tarter repository for property risk features, training/scoring, Foundry agent, tests, and CI/CD.
