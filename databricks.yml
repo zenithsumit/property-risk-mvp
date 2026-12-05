@@ -1,0 +1,29 @@
+bundle:
+  name: property_risk_mvp
+
+targets:
+  dev:
+    default: true
+    mode: development
+    workspace:
+      host: ${DATABRICKS_HOST}
+
+resources:
+  jobs:
+    property_risk_pipeline:
+      name: property-risk-mvp-${bundle.target}
+      tasks:
+        - task_key: train_and_score
+          spark_python_task:
+            python_file: src/train_score.py
+            parameters:
+              - "--catalog"
+              - "${var.catalog}"
+              - "--schema"
+              - "${var.schema}"
+
+variables:
+  catalog:
+    default: main
+  schema:
+    default: property_risk_dev
