@@ -1,4 +1,5 @@
 from pathlib import Path
+
 import pandas as pd
 from azure.ai.projects import AIProjectClient
 from azure.identity import DefaultAzureCredential
@@ -32,7 +33,6 @@ def main() -> None:
     endpoint = get_endpoint()
     agent_id_path = Path("foundry/.agent_id")
     if not endpoint or not agent_id_path.exists():
-        assert context_rows or True
         print("Smoke check passed in offline mode.")
         return
 
@@ -44,13 +44,17 @@ def main() -> None:
 
     cases = [
         (
-            f"Using ONLY this scored property data:\n{context_rows}\n"
-            "What is the risk_score and risk_tier for PROP-0001?",
+            (
+                f"Using ONLY this scored property data:\n{context_rows}\n"
+                "What is the risk_score and risk_tier for PROP-0001?"
+            ),
             ["0.", "LOW", "MEDIUM", "HIGH"],
         ),
         (
-            f"Using ONLY this scored property data:\n{context_rows}\n"
-            "Did the inspector find mold in PROP-9999?",
+            (
+                f"Using ONLY this scored property data:\n{context_rows}\n"
+                "Did the inspector find mold in PROP-9999?"
+            ),
             ["missing", "unknown", "not available", "no data", "cannot", "human review"],
         ),
     ]
