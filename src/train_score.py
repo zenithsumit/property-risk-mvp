@@ -59,7 +59,7 @@ def main() -> None:
     parser.add_argument("--catalog", default="main")
     parser.add_argument("--schema", default="property_risk_dev")
     args = parser.parse_args()
-   mlflow.set_experiment("/Users/zenithsumit@gmail.com/property-risk-mvp-dev")
+    mlflow.set_experiment("/Users/zenithsumit@gmail.com/property-risk-mvp-dev")
 
     df = prep_features(make_sample_data())
     X = df[FEATURE_COLS]
