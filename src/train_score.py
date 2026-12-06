@@ -1,4 +1,6 @@
 import argparse
+import os
+import sys
 
 import lightgbm as lgb
 import mlflow
@@ -7,7 +9,16 @@ import pandas as pd
 from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import train_test_split
 
-from src.features import FEATURE_COLS, assign_risk_tier, prep_features
+# Databricks executes this file directly, so its src directory is not necessarily
+# importable as a package. Support both execution modes explicitly.
+src_dir = os.path.dirname(os.path.abspath(__file__))
+if src_dir not in sys.path:
+    sys.path.insert(0, src_dir)
+
+try:
+    from features import FEATURE_COLS, assign_risk_tier, prep_features
+except ModuleNotFoundError:
+    from src.features import FEATURE_COLS, assign_risk_tier, prep_features
 
 
 def make_sample_data(n: int = 500) -> pd.DataFrame:
