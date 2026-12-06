@@ -56,8 +56,9 @@ def make_sample_data(n: int = 500) -> pd.DataFrame:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--catalog", default="main")
-    parser.add_argument("--schema", default="property_risk_dev")
+    parser.add_argument("--catalog", default="foundy")
+    parser.add_argument("--schema", default="mlflow")
+    parser.add_argument("--table", default="scored_properties_dev")
     args = parser.parse_args()
     mlflow.set_experiment("/Users/zenithsumit@gmail.com/property-risk-mvp-dev")
 
@@ -83,8 +84,22 @@ def main() -> None:
     scored["risk_score"] = model.predict_proba(X)[:, 1]
     scored["risk_tier"] = scored["risk_score"].apply(assign_risk_tier)
     scored.to_csv("scored_properties_dev.csv", index=False)
+
+    # Persist a managed Delta table so results can be queried in Databricks SQL.
+    from pyspark.sql import SparkSession
+
+    spark = SparkSession.builder.getOrCreate()
+    quote_identifier = lambda value: f"`{value.replace('`', '``')}`"
+    table_name = ".".join(
+        quote_identifier(part) for part in (args.catalog, args.schema, args.table)
+    )
+    spark.createDataFrame(scored).write.format("delta").mode("overwrite").saveAsTable(
+        table_name
+    )
+
     print(
-        f"Done ({args.catalog}.{args.schema}). val_roc_auc={auc:.4f}, rows_scored={len(scored)}"
+        f"Done ({args.catalog}.{args.schema}.{args.table}). val_roc_auc={auc:.4f}, "
+        f"rows_scored={len(scored)}; CSV=scored_properties_dev.csv"
     )
 
 
