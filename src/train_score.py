@@ -9,11 +9,13 @@ import pandas as pd
 from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import train_test_split
 
-# Databricks executes this file directly, so its src directory is not necessarily
-# importable as a package. Support both execution modes explicitly.
-src_dir = os.path.dirname(os.path.abspath(__file__))
-if src_dir not in sys.path:
-    sys.path.insert(0, src_dir)
+# Databricks may execute the script with exec(), where __file__ is not set.
+# Use the launcher path when available and fall back to the bundle working dir.
+script_path = globals().get("__file__") or sys.argv[0]
+script_dir = os.path.dirname(os.path.abspath(script_path)) if script_path and script_path != "-" else ""
+for candidate in (script_dir, os.path.join(os.getcwd(), "src"), os.getcwd()):
+    if candidate and candidate not in sys.path:
+        sys.path.insert(0, candidate)
 
 try:
     from features import FEATURE_COLS, assign_risk_tier, prep_features
