@@ -11,7 +11,8 @@ from sklearn.model_selection import train_test_split
 
 # Databricks executes this file directly, so its src directory is not necessarily
 # importable as a package. Support both execution modes explicitly.
-src_dir = os.path.dirname(os.path.abspath(__file__))
+script_path = globals().get("__file__") or (sys.argv[0] if sys.argv else "src/train_score.py")
+src_dir = os.path.dirname(os.path.abspath(script_path)) or os.getcwd()
 if src_dir not in sys.path:
     sys.path.insert(0, src_dir)
 
